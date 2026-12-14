@@ -17,7 +17,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: test -s docs/index.html && test -s docs/play.html && test -s docs/index.wasm && test -s docs/index.pck && test -s docs/bumzu.io-1.14.apk
+      - name: Verify release files
+        run: |
+          set -euo pipefail
+          test -s docs/index.html
+          test -s docs/play.html
+          test -s docs/index.wasm
+          test -s docs/index.pck
+          if [ ! -f docs/bumzu.io-1.15.apk ]; then
+            cat android/1.15/part[0-9][0-9] > docs/bumzu.io-1.15.apk
+          fi
+          echo "9b7c6cddd7193468655265e2c3b946c75e069ae901eda83ab0da607910691a9e  docs/bumzu.io-1.15.apk" | sha256sum -c -
+          unzip -tq docs/bumzu.io-1.15.apk
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
