@@ -44,6 +44,7 @@ jobs:
           size=$(LC_ALL=C awk -v n="$(stat -c %s "docs/$file")" 'BEGIN {printf "%.1f",n/1048576}' | tr . ,)
           sed -Ei "/class=\"apk\"/ { s@href=\"[^\"]+\"@href=\"$file\"@; s@<small>[^<]+</small>@<small>v$version · $size MB · Android 7+ · ARM64</small>@; }" docs/index.html
           grep -F "class=\"apk\" href=\"$file\"" docs/index.html | grep -F "v$version · $size MB"
+          printf '{"version":"%s"}\n' "$version" > docs/android-update.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
