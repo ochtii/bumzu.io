@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#200b32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>bumzu.io</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#200b32;touch-action:none;overscroll-behavior:none;color:#ffedbd;font:600 16px system-ui,sans-serif}
+canvas{display:block;outline:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:#200b32;text-align:center;padding:1rem}
+img{width:min(65vw,49vh,360px)}
+#track{width:min(64vw,320px);height:12px;background:#48245d;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#ff4079,#ffcd31,#caed2e);transition:width .25s}
+button{color:#180a2a;border:none;border-radius:32px;background:#ffcd31;font:inherit;padding:12px 22px}
+</style>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="bumzu.io – mit Touch, Maus oder Pfeiltasten spielen"></canvas>
+<div id="load"><img src="logo.webp" alt="bumzu.io"><div id="track"><div id="bar"></div></div><div id="hint">Spiel wird geladen …</div><button hidden id="retry" onclick="location.reload()">Erneut versuchen</button></div>
+<script src="index.js"></script>
+<script>
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3677024,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const hint=document.getElementById('hint'),bar=document.getElementById('bar');
+function fail(err){
+ console.error(err);
+ hint.textContent="Start fehlgeschlagen. Prüfe, ob dein Browser WebGL 2 und WebAssembly unterstützt.";
+ document.getElementById('retry').hidden=false;
+}
+try{
+ const engine=new Engine(config);
+ engine.startGame({onProgress:(now,total)=>{
+  if(total>0){const pct=Math.floor(100*now/total);bar.style.width=pct+'%';hint.textContent=pct>=100?'Gleich geht’s los …':'Spiel wird geladen · '+pct+' %'}
+ }}).then(()=>{document.getElementById('load').remove();document.getElementById('canvas').focus()}).catch(fail)
+}catch(e){fail(e)}
+</script>
+</body></html>
+
