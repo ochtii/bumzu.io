@@ -24,11 +24,26 @@ jobs:
           test -s docs/play.html
           test -s docs/index.wasm
           test -s docs/index.pck
-          if [ ! -f docs/bumzu.io-1.15.1.apk ]; then
-            cat android/1.15.1/part[0-9][0-9] > docs/bumzu.io-1.15.1.apk
+          read -r digest file < android.sha256
+          [[ "$digest" =~ ^[0-9a-f]{64}$ && "$file" =~ ^bumzu\.io-([0-9]+\.[0-9]+\.[0-9]+)\.apk$ ]]
+          version=${BASH_REMATCH[1]}
+          if [[ ! -f "docs/$file" ]]; then
+            cat "android/$version"/part[0-9][0-9] > "docs/$file"
           fi
-          echo "808bc491d9a6531d279f9d072e6c871f360c350d9836861b06acbe2dbfe7060b  docs/bumzu.io-1.15.1.apk" | sha256sum -c -
-          unzip -tq docs/bumzu.io-1.15.1.apk
+          (cd docs && sha256sum -c ../android.sha256)
+          unzip -tq "docs/$file"
+          if [[ -n ${ANDROID_HOME:-} ]]; then
+            export PATH="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1):$PATH"
+          fi
+          apksigner verify --print-certs "docs/$file" > "$RUNNER_TEMP/bumzu-certificate"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: a4ffe0fd792838d8953ef93eafa60f7a54df1ad25fa50777749f6ba69b28f49f' "$RUNNER_TEMP/bumzu-certificate"
+          aapt dump badging "docs/$file" > "$RUNNER_TEMP/bumzu-package"
+          grep '^package: ' "$RUNNER_TEMP/bumzu-package" | grep -F "name='at.acidio.arcade'" | grep -F "versionName='$version'"
+          grep -Fx "sdkVersion:'24'" "$RUNNER_TEMP/bumzu-package"
+          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/bumzu-package"
+          size=$(LC_ALL=C awk -v n="$(stat -c %s "docs/$file")" 'BEGIN {printf "%.1f",n/1048576}' | tr . ,)
+          sed -Ei "/class=\"apk\"/ { s@href=\"[^\"]+\"@href=\"$file\"@; s@<small>[^<]+</small>@<small>v$version · $size MB · Android 7+ · ARM64</small>@; }" docs/index.html
+          grep -F "class=\"apk\" href=\"$file\"" docs/index.html | grep -F "v$version · $size MB"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
