@@ -24,11 +24,11 @@ jobs:
           test -s docs/play.html
           test -s docs/index.wasm
           test -s docs/index.pck
-          if [ ! -f docs/bumzu.io-1.15.apk ]; then
-            cat android/1.15/part[0-9][0-9] > docs/bumzu.io-1.15.apk
+          if [ ! -f docs/bumzu.io-1.15.1.apk ]; then
+            cat android/1.15.1/part[0-9][0-9] > docs/bumzu.io-1.15.1.apk
           fi
-          echo "9b7c6cddd7193468655265e2c3b946c75e069ae901eda83ab0da607910691a9e  docs/bumzu.io-1.15.apk" | sha256sum -c -
-          unzip -tq docs/bumzu.io-1.15.apk
+          echo "808bc491d9a6531d279f9d072e6c871f360c350d9836861b06acbe2dbfe7060b  docs/bumzu.io-1.15.1.apk" | sha256sum -c -
+          unzip -tq docs/bumzu.io-1.15.1.apk
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
